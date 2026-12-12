@@ -47,3 +47,8 @@ def test_ticket_requires_exact_pm_approval():
         finally:
             c.close(); database.DB_PATH=old
 
+def test_audit_redacts_credential_fields_and_tokens():
+    safe=database._redact({'GITHUB_TOKEN':'ghp_'+'x'*30,'detail':'AIza'+'A'*35})
+    assert safe['GITHUB_TOKEN']=='[REDACTED]'
+    assert safe['detail']=='[REDACTED]'
+

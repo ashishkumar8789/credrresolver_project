@@ -1,5 +1,6 @@
 """SQLite persistence for the demo application and agent workflow."""
 import json
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,8 +34,17 @@ def seed(c):
     c.executemany('INSERT INTO agents VALUES(?,?,?)',[(1,'Jordan Lee','North'),(2,'Sam Kim','South')])
     c.executemany('INSERT INTO transactions VALUES(?,?,?,?,?,?)',[(1,1,1,100,'collected','2026-12-01'),(2,2,1,75,'collected','2026-12-02'),(3,3,2,125,'pending','2026-12-03'),(4,1,2,50,'collected','2026-12-04')]); c.commit()
 
+def _redact(value):
+    if isinstance(value,dict):
+        return {k:('[REDACTED]' if any(s in str(k).lower() for s in ('token','password','secret','authorization','api_key','apikey')) else _redact(v)) for k,v in value.items()}
+    if isinstance(value,(list,tuple)): return [_redact(v) for v in value]
+    if isinstance(value,str):
+        value=re.sub(r'(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{20,})','[REDACTED]',value)
+        return value[:12000]
+    return value
+
 def log(c, issue_id, tool, arguments, result, error=None):
-    c.execute('INSERT INTO audit(issue_id,tool,arguments,result,error,created_at) VALUES(?,?,?,?,?,?)',(issue_id,tool,json.dumps(arguments,default=str),str(result)[:12000],error,now())); c.commit()
+    c.execute('INSERT INTO audit(issue_id,tool,arguments,result,error,created_at) VALUES(?,?,?,?,?,?)',(issue_id,tool,json.dumps(_redact(arguments),default=str),json.dumps(_redact(result),default=str)[:12000],_redact(error),now())); c.commit()
 
 def event(c, issue_id, name, detail=''):
     c.execute('INSERT INTO activity(issue_id,event,detail,created_at) VALUES(?,?,?,?)',(issue_id,name,detail,now())); c.commit()

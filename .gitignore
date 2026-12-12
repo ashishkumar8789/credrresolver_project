@@ -1,7 +1,11 @@
 .env
+.streamlit/secrets.toml
+secrets.json
 .venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 data/*.db
 data/*.sqlite
+data/*.db-journal
+data/*.sqlite-journal
