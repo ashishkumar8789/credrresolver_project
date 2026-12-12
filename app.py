@@ -19,7 +19,7 @@ if page=='Dashboard':
     issues=q('SELECT * FROM issues'); metrics=[('Total issues',len(issues)),('Resolved',sum(x['status']=='Resolved' for x in issues)),('Pending approvals',sum(x['status']=='Awaiting approval' for x in issues)),('Escalated',sum(x['status']=='Escalated' for x in issues)),('Active tickets',len(q("SELECT * FROM tickets WHERE status='Open'")))]
     cols=st.columns(len(metrics))
     for col,(label,value) in zip(cols,metrics): col.metric(label,value)
-    st.subheader('Recent activity'); st.dataframe(q('SELECT * FROM activity ORDER BY id DESC LIMIT 20'),use_container_width=True)
+    st.subheader('Recent activity'); st.dataframe(q('SELECT * FROM activity ORDER BY id DESC LIMIT 20'),width='stretch')
 elif page=='AI Chat':
     st.title('Report a problem or product need')
     conversations=q('SELECT DISTINCT conversation_id FROM messages ORDER BY id DESC')
@@ -39,9 +39,9 @@ elif page=='AI Chat':
     issue=q('SELECT * FROM issues WHERE conversation_id=? ORDER BY id DESC LIMIT 1',(st.session_state.cid,))
     if issue:
         i=issue[0]; st.caption(f"Issue #{i['id']} · {i['classification']} · confidence {i['confidence']:.0%} · {i['status']}"); st.info(i['rationale'])
-        st.subheader('Agent activity'); st.dataframe(q('SELECT tool,arguments,result,error,created_at FROM audit WHERE issue_id=? ORDER BY id',(i['id'],)),use_container_width=True)
+        st.subheader('Agent activity'); st.dataframe(q('SELECT tool,arguments,result,error,created_at FROM audit WHERE issue_id=? ORDER BY id',(i['id'],)),width='stretch')
 elif page=='Issue Tracker':
-    st.title('Issue tracker'); rows=q('SELECT * FROM issues ORDER BY id DESC'); st.dataframe(rows,use_container_width=True)
+    st.title('Issue tracker'); rows=q('SELECT * FROM issues ORDER BY id DESC'); st.dataframe(rows,width='stretch')
     for i in rows:
         with st.expander(f"#{i['id']} · {i['title']} · {i['status']}"):
             st.write(i['description']); st.write('Root cause:',i['root_cause'] or 'Under investigation')
@@ -50,12 +50,12 @@ elif page=='Issue Tracker':
                 a,b=st.columns(2)
                 if a.button('Requester confirms',key=f"yes{i['id']}"): validate_resolution(i['id'],True,'Requester confirmed'); st.rerun()
                 if b.button('Reopen',key=f"no{i['id']}"): validate_resolution(i['id'],False,'Requester did not confirm'); st.rerun()
-            st.dataframe(q('SELECT * FROM activity WHERE issue_id=? ORDER BY id DESC',(i['id'],)),use_container_width=True)
+            st.dataframe(q('SELECT * FROM activity WHERE issue_id=? ORDER BY id DESC',(i['id'],)),width='stretch')
 elif page=='PRDs and Tickets':
     st.title('Product documents and engineering tickets')
-    st.subheader('PRDs'); st.dataframe(q('SELECT * FROM prds ORDER BY issue_id,version'),use_container_width=True)
-    st.subheader('Stakeholder requirements'); st.dataframe(q('SELECT * FROM requirements ORDER BY id'),use_container_width=True)
-    st.subheader('Engineering tickets'); st.dataframe(q('SELECT * FROM tickets ORDER BY id DESC'),use_container_width=True)
+    st.subheader('PRDs'); st.dataframe(q('SELECT * FROM prds ORDER BY issue_id,version'),width='stretch')
+    st.subheader('Stakeholder requirements'); st.dataframe(q('SELECT * FROM requirements ORDER BY id'),width='stretch')
+    st.subheader('Engineering tickets'); st.dataframe(q('SELECT * FROM tickets ORDER BY id DESC'),width='stretch')
     candidates=q('SELECT id,title FROM issues ORDER BY id DESC')
     if candidates:
         selected_issue=st.selectbox('Issue for ticket approval',candidates,format_func=lambda x:f"#{x['id']} · {x['title']}")
@@ -94,12 +94,12 @@ elif page=='Approvals':
         if st.button('Reject proposal',key=f"reject{i['id']}"):
             c.execute("UPDATE issues SET status='Escalated' WHERE id=?",(i['id'],)); c.commit(); st.rerun()
 elif page=='Audit Logs':
-    st.title('Auditable agent actions'); st.dataframe(q('SELECT * FROM audit ORDER BY id DESC'),use_container_width=True); st.subheader('Approval history'); st.dataframe(q('SELECT * FROM approvals ORDER BY id DESC'),use_container_width=True)
+    st.title('Auditable agent actions'); st.dataframe(q('SELECT * FROM audit ORDER BY id DESC'),width='stretch'); st.subheader('Approval history'); st.dataframe(q('SELECT * FROM approvals ORDER BY id DESC'),width='stretch')
 elif page=='Sandbox and Demo':
     st.title('Collection management sandbox')
     x,y=st.columns(2); x.metric('Dashboard total (intentional defect)',f"{dashboard_total(c):.2f}"); y.metric('Expected collected total',f"{corrected_total(c):.2f}")
-    st.subheader('Transactions'); st.dataframe(q('SELECT t.*,c.name customer,a.name agent FROM transactions t LEFT JOIN customers c ON c.id=t.customer_id LEFT JOIN agents a ON a.id=t.agent_id'),use_container_width=True)
-    st.subheader('Agent productivity'); st.dataframe(agent_productivity(c),use_container_width=True)
+    st.subheader('Transactions'); st.dataframe(q('SELECT t.*,c.name customer,a.name agent FROM transactions t LEFT JOIN customers c ON c.id=t.customer_id LEFT JOIN agents a ON a.id=t.agent_id'),width='stretch')
+    st.subheader('Agent productivity'); st.dataframe(agent_productivity(c),width='stretch')
     st.write('Calling hours: 8:00 AM–6:59 PM local time.'); st.code('python sandbox/reset.py')
     if role!='admin': st.info('Administrator role can reset sandbox or enable controlled failure injection.')
     else:

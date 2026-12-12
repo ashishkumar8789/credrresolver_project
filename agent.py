@@ -31,7 +31,7 @@ def _offline(text,cid):
     elif any(x in t for x in ['collection dashboard','incorrect numbers','showing incorrect']):
         result=FUNCTIONS['reproduce_issue'](); log(c,issue,'reproduce_issue',{},result)
         src=FUNCTIONS['read_source_code']('sandbox/collection.py'); log(c,issue,'read_source_code',{'path':'sandbox/collection.py'},'source inspected')
-        answer=f"I reproduced a dashboard mismatch in the sandbox: it reports {result['observed']:.2f}, while collected transaction rows sum to {result['expected']:.2f}. The dashboard query limits results to the first three rows, omitting a later collected transaction. I can propose a minimal correction; an engineer or administrator must approve it before it is applied."
+        answer=f"I reproduced a dashboard mismatch in the sandbox: it reports {result['observed']:.2f}, while collected transaction rows sum to {result['expected']:.2f}. The dashboard query limits results to the first two collected transactions, omitting a later collected transaction. I can propose a minimal correction; an engineer or administrator must approve it before it is applied."
         c.execute("UPDATE issues SET classification='Bug',rationale=?,confidence=.94,status='Awaiting approval',root_cause=? WHERE id=?",('Database reproduction and source inspection confirm an omitted transaction row.','Dashboard query applies an unintended row limit.',issue)); c.commit()
     elif classification=='New feature':
         answer='I can shape this into a measurable product requirement. Which agent workflow should improve (for example, call scheduling, prioritization, or reporting), how will you measure productivity, and who should benefit?'

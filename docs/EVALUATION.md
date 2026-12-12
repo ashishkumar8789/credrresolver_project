@@ -9,4 +9,4 @@ Run `python -m pytest -q` and `python evaluations/evaluate.py`. The pytest suite
 - Deterministic evaluation: 4 checks passed, 0 failed; 15 scenario fixtures present.
 - Live Gemini evaluation: not run; no Gemini API key was configured.
 - GitHub integration: authenticated repository fetch/push succeeded. App-level issue/repair/PR writes were not exercised against the repository to avoid creating demo artifacts.
-- Streamlit server startup: not yet verified in this environment.
+- Streamlit: AppTest rendered the dashboard and completed an offline ambiguous-bug chat; `/_stcore/health` returned HTTP 200.
