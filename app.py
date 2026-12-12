@@ -24,9 +24,13 @@ elif page=='AI Chat':
     st.title('Report a problem or product need')
     conversations=q('SELECT DISTINCT conversation_id FROM messages ORDER BY id DESC')
     options=['New conversation']+[r['conversation_id'] for r in conversations]
-    selected=st.sidebar.selectbox('Conversation',options)
-    if selected=='New conversation' or 'cid' not in st.session_state: st.session_state.cid=create_conversation()
-    else: st.session_state.cid=selected
+    selected=st.sidebar.selectbox('Conversation',options,key='conversation_choice')
+    if selected=='New conversation':
+        if 'draft_cid' not in st.session_state: st.session_state.draft_cid=create_conversation()
+        st.session_state.cid=st.session_state.draft_cid
+    else:
+        st.session_state.pop('draft_cid',None)
+        st.session_state.cid=selected
     for msg in q('SELECT * FROM messages WHERE conversation_id=? ORDER BY id',(st.session_state.cid,)):
         with st.chat_message(msg['role']): st.write(msg['content'])
     prompt=st.chat_input('Describe the problem or opportunity')
