@@ -1,0 +1,1 @@
+{"version":"1.0","documents":[{"id":"HIST-001","title":"Dashboard totals mismatch","text":"A prior dashboard mismatch was caused by a bounded query omitting later transaction rows."}]}

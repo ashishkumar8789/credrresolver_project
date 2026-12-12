@@ -1,0 +1,12 @@
+{
+  "evaluation_type": "deterministic capability checks; no live LLM evaluation",
+  "cases_defined": 15,
+  "checks": {
+    "sandbox_baseline_is_defective": true,
+    "policy_blocks_7pm": true,
+    "policy_allows_6pm": true,
+    "scenarios_defined": true
+  },
+  "passed": 4,
+  "failed": 0
+}
